@@ -1,0 +1,25 @@
+CACAO · Chocolat artisanal (React + Vite, Three.js, GSAP)
+
+VOIR LE SITE TOUT DE SUITE
+  Double-cliquez sur CACAO-apercu.html.
+
+LANCER LE SERVEUR REACT (Node.js 20.19+ ou 22.12+)
+  Double-cliquez sur LANCER-LE-SITE.bat et gardez la fenêtre noire ouverte.
+  Ou dans un terminal : npm install, puis npm run dev
+
+AUTRES COMMANDES
+  npm run build     fabrique le dossier dist
+  npm run apercu    refait CACAO-apercu.html
+
+METTRE EN LIGNE
+  Lancez npm run build, puis envoyez le CONTENU du dossier dist dans public_html.
+
+OÙ MODIFIER
+  src/data.js                    année, coordonnées, WhatsApp, réseaux, produits, prix
+  src/components/IntroLumiere.jsxanimation d'ouverture
+  src/components/Accueil.jsx     textes de l'accueil
+  src/components/Boutique.jsx    boutique et panier
+  src/components/Contact.jsx     formulaire et pied de page
+  src/scene/                     scènes 3D : Truffes (accueil), Coffret, Ronde (pralines)
+  public/images/relief/          photos détourées et leur relief
+  src/styles.css                 couleurs, polices, mise en page
