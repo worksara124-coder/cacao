@@ -13,6 +13,7 @@ export default class Carrousel extends Scene3D {
         vertexShader: 'varying vec2 v; void main(){ v=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
         // ombre large et douce, plus un contact sombre sous la truffe
         fragmentShader: `varying vec2 v; void main(){ float l=1.-smoothstep(0.,1.,length(v-vec2(.06,0.))/.94); vec2 q=(v-vec2(-.02,.1))*vec2(2.15,2.6); float c=1.-smoothstep(0.,1.,length(q)); gl_FragColor=vec4(.16,.09,.07,l*l*.5+c*c*.55); }` }))
+      o.userData.plat = { w: 1, h: 1, fond: 'radial-gradient(ellipse 25% 21% at 49% 45%, rgba(41,23,18,.55), transparent), radial-gradient(closest-side at 52% 50%, rgba(41,23,18,.5), rgba(41,23,18,.16) 50%, transparent)' }
       o.renderOrder = -1; this.scene.add(o, g); return { g, o }
     }))
     this.annoncer = annoncer; annoncer(this, 0)

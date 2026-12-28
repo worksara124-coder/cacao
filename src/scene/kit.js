@@ -1,5 +1,6 @@
 import * as THREE from '../vendor/three.module.js'
 import { img } from '../data.js'
+import { Plat, sansWebGL } from './plat.js'
 
 export { THREE }
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
@@ -29,6 +30,7 @@ void main(){
   gl_FragColor=vec4(col, c.a); }`
 export async function volume(nom, { relief = 0.3, brillant = 0.12, grille = 90, fichier = nom, dos = true } = {}) {
   const [map, zmap] = await Promise.all([photo(`${fichier}.webp`), photo(`${nom}-z.png`)])
+  if (sansWebGL()) { const p = new THREE.Group(); p.userData = { plat: { w: 1, h: 1, src: map.image }, teinte: { value: 1 } }; return p }
   const g = new THREE.Group(), geo = new THREE.PlaneGeometry(1, 1, grille, grille), rot = { value: new THREE.Matrix3() }, teinte = { value: 1 }
   for (const cote of dos ? [-1, 1] : [1]) {
     const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, transparent: true, alphaToCoverage: false,
@@ -58,7 +60,8 @@ let qualite = 1
 export class Scene3D {
   constructor(canvas, { calme, fov = 30, z = 13 }) {
     this.canvas = canvas; this.calme = calme
-    this.r = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, premultipliedAlpha: true })
+    this.plat = sansWebGL()
+    this.r = this.plat ? new Plat(canvas) : new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, premultipliedAlpha: true })
     this.r.outputColorSpace = THREE.LinearSRGBColorSpace
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(fov, 1, 0.1, 60); this.cam.position.z = z
     this.H = 2 * z * Math.tan((fov / 2) * (Math.PI / 180)); this.souris = { x: 0, y: 0, tx: 0, ty: 0, dedans: 0, tdedans: 0 }

@@ -3,6 +3,7 @@ import { THREE, Scene3D, photo } from './kit.js'
 // La photo de la vague prend vie : le chocolat ondule et la lumière glisse dessus.
 export default class Coulee extends Scene3D {
   async charger() {
+    if (this.plat) { this.r.dispose(); throw new Error('effet liquide sans WebGL') }
     const [map, masque] = await Promise.all([photo('../scenes/03-Vague.webp'), photo('vague-m.png')]); this.ratio = map.image.width / map.image.height
     this.u = { map: { value: map }, masque: { value: masque }, t: { value: 0 }, m: { value: new THREE.Vector2() }, ech: { value: new THREE.Vector2(1, 1) } }
     this.scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: this.u, depthTest: false, transparent: true,

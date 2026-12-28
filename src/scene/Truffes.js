@@ -27,6 +27,8 @@ export default class Truffes extends Scene3D {
         void main(){ vec2 p=v; vec2 q=(v-vec2(.5,.42))*vec2(1.,.75); float r=length(q)+.025*sin(atan(q.y,q.x)*7.); float m=smoothstep(k*.72,k*.72-.05,r);
           vec4 c=texture2D(map,p+vec2(sin(p.y*20.+t)*.0009,sin(p.x*26.-t*1.3)*.0035)*step(.45,p.y)*0.6); float l=dot(c.rgb,vec3(.33));
           c.rgb+=pow(l,1.4)*pow(.5+.5*sin(v.x*8.-t*1.1),10.)*vec3(.55,.36,.24); gl_FragColor=vec4(c.rgb,c.a*m); }` }))
+    let vu = -1
+    this.coulis.userData.plat = { w: 9.05, h: 1.95, src: map.image, maj: (e) => { const k = Math.round(this.coulis.material.uniforms.k.value * 72); if (k !== vu) { vu = k; e.style.clipPath = k > 80 ? 'none' : `ellipse(${k}% ${k * 1.5}% at 50% 58%)` } } }
     this.coulis.position.set((822.5 - O.x) / 100, -(637.5 - O.y) / 100, 0); this.coulis.renderOrder = -1; this.root.add(this.coulis)
     this.o = await Promise.all(T.map(async (d) => { const g = await volume(d.n, { relief: d.relief, brillant: d.brillant, grille: 110 }); this.root.add(g); return { ...d, g, rx: 0, ry: 0 } }))
     this.a = 0

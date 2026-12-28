@@ -1,4 +1,5 @@
 import { THREE, Scene3D, volume, photo, doux, mix, clamp } from './kit.js'
+import { face as plan } from './plat.js'
 
 const L = 1.62, HT = 3, P = 0.62, E = 0.045
 const VERT = 'varying vec2 v; varying vec3 n; void main(){ v=uv; n=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }'
@@ -9,6 +10,8 @@ export default class Coffret extends Scene3D {
   async charger(annoncer) {
     this.annoncer = annoncer
     const [face, cote, dessus, inter] = await Promise.all(['face.webp', 'cote.webp', 'dessus.webp', 'interieur.webp'].map(photo))
+    if (this.plat) this.monter(face, cote, dessus, inter, (await photo('plateau.webp')).image)
+    else {
     const mat = (map, hex = '#efe5d8') => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { map: { value: map || null }, uni: { value: new THREE.Color().setStyle(hex, THREE.LinearSRGBColorSpace) }, photo: { value: map ? 1 : 0 } } })
     const creme = mat(null), brun = mat(null, '#3b2018')
     const boite = (w, h, d, mats, x, y, z, parent) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats); m.position.set(x, y, z); parent.add(m); return m }
@@ -29,12 +32,26 @@ export default class Coffret extends Scene3D {
     const lid = (this.lid = new THREE.Group()); lid.position.set(0, HT / 2, P / 2 - E / 2); g.add(lid)
     boite(L, HT, E, [creme, creme, creme, creme, mat(face), creme], 0, -HT / 2, 0, lid)
     const int = new THREE.Mesh(new THREE.PlaneGeometry(L - 0.06, HT - 0.06), mat(inter)); int.rotation.x = Math.PI; int.position.set(0, -HT / 2, -E / 2 - 0.003); lid.add(int)
+    }
     // pralines qui sortent du coffret
     this.sort = await Promise.all([['rocher', -0.36, 0.72, 0.42, -2.05, 1.5], ['noir', 0.38, -0.36, 0.3, 1.95, -0.5], ['truffe', -0.38, -0.34, 0.36, -1.75, -0.25], ['caramel', 0.42, 0.5, 0.3, 1.8, 1.35]].map(async ([n, x, y, r, ax, ay], i) => {
       const v = await volume(n, { relief: r, brillant: 0.15 }); this.scene.add(v); return { v, x, y, i, ax, ay }
     }))
     const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(70,45,30,.6)'); gr.addColorStop(0.5, 'rgba(70,45,30,.2)'); gr.addColorStop(1, 'rgba(70,45,30,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128)
-    this.sol = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); this.sol.renderOrder = -2; this.scene.add(this.sol)
+    this.sol = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); this.sol.renderOrder = -2; this.sol.userData.plat = { w: 1, h: 1, fond: 'radial-gradient(closest-side, rgba(70,45,30,.45), rgba(70,45,30,.15) 50%, transparent)' }; this.scene.add(this.sol)
+  }
+  // sans WebGL : la même boîte, face par face
+  monter(face, cote, dessus, inter, plateau) {
+    const g = (this.g = new THREE.Group()), lid = (this.lid = new THREE.Group()), D = Math.PI / 2, CREME = '#efe5d8', BRUN = '#3b2018'; this.scene.add(g); g.add(lid); lid.position.set(0, HT / 2, P / 2 - E)
+    const poser = (parent, w, h, x, y, z, rx, ry, o) => { const f = plan(w, h, { seule: true, dans: g, fond: CREME, ...o }); f.position.set(x, y, z); f.rotation.set(rx, ry, 0); parent.add(f); return f }
+    const p = P - E, zc = -E / 2, f = 0.15
+    poser(g, L, HT, 0, 0, -P / 2, 0, Math.PI); poser(g, L, p, 0, HT / 2, zc, -D, 0, { src: dessus.image }); poser(g, L, p, 0, -HT / 2, zc, D, 0)
+    poser(g, p, HT, L / 2, 0, zc, 0, D, { src: cote.image }); poser(g, p, HT, -L / 2, 0, zc, 0, -D, { src: cote.image, miroir: true })
+    const zi = P / 2 - E - f / 2, l = L - 2 * E, h = HT - 2 * E
+    this.dedans = [poser(g, l, h, 0, 0, zi - f / 2, 0, 0, { src: plateau, rang: 1 }), poser(g, f, h, l / 2, 0, zi, 0, -D, { fond: BRUN, rang: 2 }), poser(g, f, h, -l / 2, 0, zi, 0, D, { fond: BRUN, rang: 2 }), poser(g, l, f, 0, h / 2, zi, D, 0, { fond: BRUN, rang: 2 }), poser(g, l, f, 0, -h / 2, zi, -D, 0, { fond: BRUN, rang: 2 }), poser(g, L, HT, 0, 0, P / 2 - E, 0, 0, { fond: 'none', bord: E, couleur: CREME, rang: 3 })]
+    const c = { rang: 5 }
+    poser(lid, L, HT, 0, -HT / 2, E, 0, 0, { ...c, src: face.image }); this.dedans.push(poser(lid, L, HT, 0, -HT / 2, 0, Math.PI, 0, { ...c, src: inter.image }))
+    poser(lid, L, E, 0, 0, E / 2, -D, 0, c); poser(lid, L, E, 0, -HT, E / 2, D, 0, c); poser(lid, E, HT, L / 2, -HT / 2, E / 2, 0, D, c); poser(lid, E, HT, -L / 2, -HT / 2, E / 2, 0, -D, c)
   }
   maj() {
     if (!this.sol) return
@@ -44,7 +61,7 @@ export default class Coffret extends Scene3D {
     this.g.scale.setScalar(ech)
     this.g.position.set(px, py + mix(0, -1.15, o) * ech + Math.sin(this.t * 0.8) * 0.04, 0)
     this.g.rotation.set(mix(0.06, -0.5, o) - m.y * 0.08, mix(-5.2, -0.42, doux(-0.5, 0.28, s)) + o * 0.62 + m.x * 0.22, 0)
-    this.lid.rotation.x = -o * 2.75
+    this.lid.rotation.x = -o * 2.75; this.dedans?.forEach((f) => { f.visible = o > 0.002 })
     this.g.visible = ent > 0.001 || this.calme
     this.sol.position.set(px, py - mix(1.62, 2.35, o) * ech, -1); this.sol.scale.set(3.6 * ech, 0.75 * ech, 1); this.sol.material.opacity = 0.75
     const v = new THREE.Vector3()

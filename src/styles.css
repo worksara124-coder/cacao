@@ -40,7 +40,7 @@ main { overflow-x: clip; }
 .pilule svg { transition: transform 0.3s; width: 0.95em; height: auto; } .pilule:hover { background-color: #86001c; } .pilule:hover svg { transform: translateX(6px); }
 .or { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; } .hero .or { z-index: 0; }
 .hero .toile { z-index: 2; }
-.toile { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.35s; pointer-events: none; } .en3d .toile { opacity: 1; }
+.toile { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.35s; pointer-events: none; } .en3d .toile { opacity: 1; } .plat { overflow: hidden; } .plat > * { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; will-change: transform; }
 .hero .fixe, .etui .fixe, .ronde .fixe, .citation .fixe { opacity: 0; } .sans3d .fixe { opacity: 1 !important; }
 .cadre { border: 2px solid #650014; color: #650014; padding: 8px 20px; font-size: 14px; font-weight: 700; text-transform: uppercase; transition: background 0.2s, color 0.2s; }
 .cadre:hover { background: #650014; color: #fff; }
@@ -50,11 +50,12 @@ main { overflow-x: clip; }
 .carrousel .colle { display: grid; grid-template-columns: minmax(0, 40fr) minmax(0, 60fr); align-items: center; color: #3b1a14; padding-left: 7vw; }
 /* Fond commun à tout le site : le crème de l'intro, avec les branches lumineuses dans les coins */
 .decor { position: fixed; z-index: -1; inset: 0; background: radial-gradient(circle max(85vh, 67vw) at 50% 56%, #feefde, #fbebd9 45%, #f7e6d3 78%, #f2dfca); }
-.c-branche { --g: max(0.36px, min(calc(100vw / 1672), calc(100svh / 860))); position: absolute; top: 46px; mix-blend-mode: multiply; } .c-branche img { width: 100%; }
+.c-branche { --g: max(0.36px, min(calc(100vw / 1672), calc(100svh / 860))); position: absolute; top: 46px; } .c-branche img { width: 100%; }
 .c-branche.gauche { left: 0; width: calc(310 * var(--g)); } .c-branche.droite { right: 0; width: calc(352 * var(--g)); }
 .c-branche::before, .c-branche::after { content: ''; position: absolute; inset: 0; animation: scintille 2.6s ease-in-out infinite alternate; } .c-branche::after { animation-delay: -1.7s; animation-duration: 3.4s; }
 .gauche::before { background: radial-gradient(circle at 20% 51%, #ffc85c99, transparent 9%), radial-gradient(circle at 67% 62%, #ffc85c99, transparent 9%); } .gauche::after { background: radial-gradient(circle at 48% 40%, #ffc85cb0, transparent 11%); }
 .droite::before { background: radial-gradient(circle at 34.7% 48.7%, #ffc85c99, transparent 9%), radial-gradient(circle at 85.5% 17%, #ffc85c99, transparent 9%); } .droite::after { background: radial-gradient(circle at 58.5% 32.3%, #ffc85cb0, transparent 10%); }
+html:has(.plat) .c-branche::before, html:has(.plat) .c-branche::after { display: none; }
 @keyframes scintille { from { opacity: 0; } to { opacity: 1; } }
 .c-piste { position: absolute; inset: 0; z-index: 1; cursor: grab; touch-action: pan-y; } .c-piste:active { cursor: grabbing; }
 .c-texte { position: relative; z-index: 3; pointer-events: none; } .c-nav { pointer-events: auto; }

@@ -65,8 +65,8 @@ export default function App() {
         </div>
       </header>
       <div className="decor" aria-hidden="true">
-        <div className="c-branche gauche"><img src={img('scenes/branche-gauche.webp')} alt="" /></div>
-        <div className="c-branche droite"><img src={img('scenes/branche-droite.webp')} alt="" /></div>
+        <div className="c-branche gauche"><img src={img('scenes/branche-gauche-t.webp')} alt="" /></div>
+        <div className="c-branche droite"><img src={img('scenes/branche-droite-t.webp')} alt="" /></div>
       </div>
       <main>{boutique ? <Boutique changer={ajouter} /> : <Accueil changer={ajouter} carte={carte} changerCarte={setCarte} />}</main>
       <Contact />
